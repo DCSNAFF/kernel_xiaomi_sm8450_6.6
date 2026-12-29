@@ -1,0 +1,1 @@
+# kernel_xiaomi_sm8450_6.6
