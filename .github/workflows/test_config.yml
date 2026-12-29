@@ -1,0 +1,22 @@
+name: Audit Config Marble
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kernel-6.6
+        uses: actions/checkout@v4
+        with:
+          ref: kernel-6.6
+          fetch-depth: 1
+
+      - name: Cek daftar vendor config & opsi penting
+        run: |
+          echo "=== DAFTAR FILE DI vendor/ ==="
+          ls -la arch/arm64/configs/vendor/
+          echo ""
+          echo "=== CEK ZRAM, LRU, DEBUG, RCU, LOGGING ==="
+          grep -rnE "CONFIG_(ZRAM|CRYPTO_ZSTD|CRYPTO_LZ4|LRU_GEN|ZSWAP|KSM|RCU_LAZY|AUDIT|DEBUG_INFO|SLUB_DEBUG|SCHED_DEBUG|FTRACE|IPC_LOGGING|MINIDUMP|CORESIGHT|HZ_)" arch/arm64/configs/gki_defconfig arch/arm64/configs/vendor/ || true
