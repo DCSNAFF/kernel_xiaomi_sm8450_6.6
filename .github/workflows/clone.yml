@@ -1,0 +1,42 @@
+name: Clone & Mirror Repository
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  TARGET_REPO: "Evolution-X-Devices/kernel_xiaomi_sm8450"
+  TARGET_BRANCH: "cnb-6.6"
+  OUTPUT_BRANCH: "kernel-6.6"
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone target repository
+        run: |
+          echo "Meng-clone $TARGET_REPO (branch: $TARGET_BRANCH)..."
+          git clone --depth=1 --branch "$TARGET_BRANCH" --single-branch "https://github.com/${TARGET_REPO}.git" repo-temp
+
+      - name: Push ke repo pribadi ini
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd repo-temp
+
+          # Hapus riwayat shallow .git agar tidak error "did not receive expected object"
+          rm -rf .git
+
+          # Buat repo git baru dengan 1 commit bersih
+          git init -b "$OUTPUT_BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Mirror from ${TARGET_REPO} (${TARGET_BRANCH})"
+
+          # Push ke repo pribadi
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git push origin "$OUTPUT_BRANCH" --force
